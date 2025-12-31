@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 2 Assessment - Clinical Applications of AI in Cardiovascular Medicine</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-blue: #2C5F7D;
+            --secondary-blue: #1B5A8A;
+            --light-blue: #52B5E5;
+            --success-green: #2C5F2D;
+            --warning-yellow: #FFC107;
+            --error-red: #DC3545;
+            --page-bg: #F8F9FA;
+            --text-dark: #212529;
+            --text-light: #6C757D;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6; color: var(--text-dark); background: var(--page-bg); }
+        
+        .header { background: linear-gradient(135deg, var(--light-blue) 0%, var(--primary-blue) 100%); color: white; padding: 80px 20px; text-align: center; }
+        .header h1 { font-size: 3rem; margin-bottom: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .header p { font-size: 1.2rem; opacity: 0.95; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 60px 20px; }
+        
+        .intro-section { background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
+        .intro-section h2 { color: var(--primary-blue); margin-bottom: 20px; font-size: 2rem; }
+        
+        .info-box { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--light-blue); }
+        .warning-box { background: linear-gradient(135deg, #FFF9E6, #FFE082); padding: 25px; border-radius: 10px; margin: 20px 0; border-left: 5px solid var(--warning-yellow); }
+        
+        .quiz-navigation { display: flex; gap: 15px; flex-wrap: wrap; margin: 30px 0; justify-content: center; }
+        .nav-btn { padding: 15px 30px; background: var(--primary-blue); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 600; transition: all 0.3s; }
+        .nav-btn:hover { background: var(--secondary-blue); transform: translateY(-2px); }
+        .nav-btn.active { background: var(--success-green); }
+        
+        .quiz-section { background: white; padding: 40px; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); display: none; }
+        .quiz-section.active { display: block; }
+        .quiz-header { background: var(--primary-blue); color: white; padding: 20px; margin: -40px -40px 30px; border-radius: 12px 12px 0 0; }
+        .quiz-title { font-size: 1.8rem; margin-bottom: 10px; }
+        
+        .question-card { background: #F8F9FA; padding: 25px; border-radius: 10px; margin: 25px 0; border-left: 4px solid var(--light-blue); }
+        .question-number { color: var(--primary-blue); font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; }
+        .question-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 20px; line-height: 1.8; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { background: white; padding: 15px 20px; border: 2px solid #DDD; border-radius: 8px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; }
+        .option:hover { border-color: var(--light-blue); background: #F0F8FF; }
+        .option input[type="radio"] { margin-right: 12px; width: 20px; height: 20px; cursor: pointer; }
+        .option label { cursor: pointer; flex: 1; font-size: 1.05rem; line-height: 1.6; }
+        
+        .option.correct { background: #D4EDDA; border-color: var(--success-green); }
+        .option.incorrect { background: #F8D7DA; border-color: var(--error-red); }
+        
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 8px; font-weight: 500; display: none; }
+        .feedback.correct { background: #D4EDDA; color: #155724; border: 2px solid var(--success-green); display: block; }
+        .feedback.incorrect { background: #F8D7DA; color: #721C24; border: 2px solid var(--error-red); display: block; }
+        
+        .submit-btn { background: var(--success-green); color: white; padding: 15px 40px; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 30px; transition: all 0.3s; }
+        .submit-btn:hover { background: #1E4620; transform: translateY(-2px); }
+        .submit-btn:disabled { background: #CCC; cursor: not-allowed; }
+        
+        .score-display { background: linear-gradient(135deg, var(--success-green), #1E4620); color: white; padding: 30px; border-radius: 12px; text-align: center; margin: 30px 0; }
+        .score-display h3 { font-size: 2rem; margin-bottom: 15px; }
+        .score-display p { font-size: 1.3rem; }
+        
+        .progress-bar { background: #E0E0E0; height: 30px; border-radius: 15px; overflow: hidden; margin: 20px 0; }
+        .progress-fill { background: linear-gradient(90deg, var(--success-green), #4CAF50); height: 100%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        
+        .instructions-list { background: white; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .instructions-list li { padding: 10px 0; padding-left: 30px; position: relative; }
+        .instructions-list li:before { content: '✓'; position: absolute; left: 0; color: var(--success-green); font-size: 1.5rem; font-weight: bold; }
+        
+        .footer { background: var(--primary-blue); color: white; padding: 40px 20px; text-align: center; margin-top: 80px; }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .quiz-section { padding: 25px; }
+            .quiz-header { margin: -25px -25px 20px; padding: 15px; }
+            .container { padding: 30px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📝 Module 2 Assessment</h1>
+        <p style="font-size: 1.5rem; margin-top: 15px;">Clinical Applications of AI in Cardiovascular Medicine</p>
+        <p style="margin-top: 20px; opacity: 0.9;">Knowledge Checks & Quizzes</p>
+    </div>
+
+    <div class="container">
+        <!-- Introduction Section -->
+        <div class="intro-section">
+            <h2>📚 Assessment Overview</h2>
+            <p style="font-size: 1.1rem; margin-bottom: 20px;">
+                This comprehensive assessment covers all four weeks of Module 2. Test your knowledge of AI applications 
+                in cardiac imaging, electrophysiology, heart failure, and interventional cardiology.
+            </p>
+            
+            <div class="info-box">
+                <h3 style="color: var(--primary-blue); margin-bottom: 15px;">📋 Assessment Structure</h3>
+                <ul class="instructions-list" style="list-style: none; padding: 0;">
+                    <li><strong>Week 5 Quiz:</strong> AI in Cardiac Imaging (10 questions)</li>
+                    <li><strong>Week 6 Quiz:</strong> AI in Electrophysiology (10 questions)</li>
+                    <li><strong>Week 7 Quiz:</strong> AI in Heart Failure (10 questions)</li>
+                    <li><strong>Week 8 Quiz:</strong> AI in Interventional Cardiology (10 questions)</li>
+                    <li><strong>Total Questions:</strong> 40 multiple-choice questions</li>
+                    <li><strong>Passing Score:</strong> 70% (28/40 questions correct)</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3 style="color: #F57F17; margin-bottom: 15px;">⚠️ Instructions</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li>Select one answer for each question</li>
+                    <li>Click "Submit Quiz" to check your answers</li>
+                    <li>You can review and change answers before submitting</li>
+                    <li>Immediate feedback will be provided after submission</li>
+                    <li>You can retake quizzes unlimited times</li>
+                    <li>Complete all 4 weekly quizzes for full credit</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quiz Navigation -->
+        <div class="quiz-navigation">
+            <button class="nav-btn active" onclick="showQuiz('week5')">Week 5: Cardiac Imaging</button>
+            <button class="nav-btn" onclick="showQuiz('week6')">Week 6: Electrophysiology</button>
+            <button class="nav-btn" onclick="showQuiz('week7')">Week 7: Heart Failure</button>
+            <button class="nav-btn" onclick="showQuiz('week8')">Week 8: Interventional</button>
+        </div>
+
+        <!-- Week 5 Quiz: AI in Cardiac Imaging -->
+        <div id="week5" class="quiz-section active">
+            <div class="quiz-header">
+                <h2 class="quiz-title">Week 5: AI in Cardiac Imaging</h2>
+                <p>Test your knowledge of AI applications in echocardiography, cardiac MRI, CT, and nuclear imaging</p>
+            </div>
+
+            <form id="quiz5">
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <div class="question-number">Question 1 of 10</div>
+                    <div class="question-text">What is the reported inter-observer variability for manual LVEF measurement by echocardiography?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_1_a" name="q5_1" value="a">
+                            <label for="q5_1_a">5-8%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_1_b" name="q5_1" value="b">
+                            <label for="q5_1_b">10-12%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_1_c" name="q5_1" value="c">
+                            <label for="q5_1_c">15-20%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_1_d" name="q5_1" value="d">
+                            <label for="q5_1_d">25-30%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_1"></div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <div class="question-number">Question 2 of 10</div>
+                    <div class="question-text">AI-powered automated echocardiography analysis can reduce LVEF measurement variability to approximately what percentage?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_2_a" name="q5_2" value="a">
+                            <label for="q5_2_a">Less than 5%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_2_b" name="q5_2" value="b">
+                            <label for="q5_2_b">8-10%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_2_c" name="q5_2" value="c">
+                            <label for="q5_2_c">12-15%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_2_d" name="q5_2" value="d">
+                            <label for="q5_2_d">18-20%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_2"></div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <div class="question-number">Question 3 of 10</div>
+                    <div class="question-text">What does FFR-CT measure in coronary arteries?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_3_a" name="q5_3" value="a">
+                            <label for="q5_3_a">Calcium score</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_3_b" name="q5_3" value="b">
+                            <label for="q5_3_b">Fractional flow reserve (hemodynamic significance)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_3_c" name="q5_3" value="c">
+                            <label for="q5_3_c">Plaque volume</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_3_d" name="q5_3" value="d">
+                            <label for="q5_3_d">Vessel diameter</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_3"></div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <div class="question-number">Question 4 of 10</div>
+                    <div class="question-text">According to the NXT trial, what was the accuracy of HeartFlow FFR-CT compared to invasive FFR?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_4_a" name="q5_4" value="a">
+                            <label for="q5_4_a">72%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_4_b" name="q5_4" value="b">
+                            <label for="q5_4_b">86%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_4_c" name="q5_4" value="c">
+                            <label for="q5_4_c">92%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_4_d" name="q5_4" value="d">
+                            <label for="q5_4_d">98%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_4"></div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <div class="question-number">Question 5 of 10</div>
+                    <div class="question-text">What is the primary clinical application of AI in cardiac MRI late gadolinium enhancement (LGE) imaging?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_5_a" name="q5_5" value="a">
+                            <label for="q5_5_a">Chamber volume quantification</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_5_b" name="q5_5" value="b">
+                            <label for="q5_5_b">Scar detection and quantification</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_5_c" name="q5_5" value="c">
+                            <label for="q5_5_c">Flow measurement</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_5_d" name="q5_5" value="d">
+                            <label for="q5_5_d">Perfusion analysis</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_5"></div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-card">
+                    <div class="question-number">Question 6 of 10</div>
+                    <div class="question-text">AI algorithms for CT coronary angiography can characterize plaque composition. Which plaque feature is most associated with vulnerability?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_6_a" name="q5_6" value="a">
+                            <label for="q5_6_a">Dense calcification</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_6_b" name="q5_6" value="b">
+                            <label for="q5_6_b">Low-attenuation plaque with positive remodeling</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_6_c" name="q5_6" value="c">
+                            <label for="q5_6_c">Fibrous plaque</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_6_d" name="q5_6" value="d">
+                            <label for="q5_6_d">Uniform luminal narrowing</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_6"></div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-card">
+                    <div class="question-number">Question 7 of 10</div>
+                    <div class="question-text">What percentage reduction in non-obstructive catheterizations was demonstrated in the PLATFORM trial using FFR-CT?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_7_a" name="q5_7" value="a">
+                            <label for="q5_7_a">35%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_7_b" name="q5_7" value="b">
+                            <label for="q5_7_b">48%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_7_c" name="q5_7" value="c">
+                            <label for="q5_7_c">61%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_7_d" name="q5_7" value="d">
+                            <label for="q5_7_d">78%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_7"></div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-card">
+                    <div class="question-number">Question 8 of 10</div>
+                    <div class="question-text">Global longitudinal strain (GLS) measured by speckle-tracking echocardiography can be automated by AI. What is the normal range for GLS?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_8_a" name="q5_8" value="a">
+                            <label for="q5_8_a">-5% to -10%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_8_b" name="q5_8" value="b">
+                            <label for="q5_8_b">-12% to -16%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_8_c" name="q5_8" value="c">
+                            <label for="q5_8_c">-18% to -22%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_8_d" name="q5_8" value="d">
+                            <label for="q5_8_d">-25% to -30%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_8"></div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-card">
+                    <div class="question-number">Question 9 of 10</div>
+                    <div class="question-text">Which imaging modality benefits most from AI for automated view classification and quality control?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_9_a" name="q5_9" value="a">
+                            <label for="q5_9_a">Cardiac MRI</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_9_b" name="q5_9" value="b">
+                            <label for="q5_9_b">CT angiography</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_9_c" name="q5_9" value="c">
+                            <label for="q5_9_c">Echocardiography</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_9_d" name="q5_9" value="d">
+                            <label for="q5_9_d">Nuclear imaging</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_9"></div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-card">
+                    <div class="question-number">Question 10 of 10</div>
+                    <div class="question-text">AI-based automated calcium scoring in CT can predict cardiovascular risk. What is the Agatston score threshold that indicates high cardiovascular risk?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q5_10_a" name="q5_10" value="a">
+                            <label for="q5_10_a">> 100</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_10_b" name="q5_10" value="b">
+                            <label for="q5_10_b">> 200</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_10_c" name="q5_10" value="c">
+                            <label for="q5_10_c">> 300</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q5_10_d" name="q5_10" value="d">
+                            <label for="q5_10_d">> 400</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q5_10"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitQuiz('quiz5', 'week5')">Submit Week 5 Quiz</button>
+            </form>
+            
+            <div id="score_week5" class="score-display" style="display: none;"></div>
+        </div>
+
+        <!-- Week 6 Quiz: AI in Electrophysiology -->
+        <div id="week6" class="quiz-section">
+            <div class="quiz-header">
+                <h2 class="quiz-title">Week 6: AI in Electrophysiology</h2>
+                <p>Test your knowledge of AI-powered ECG analysis, arrhythmia detection, and wearable monitoring</p>
+            </div>
+
+            <form id="quiz6">
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <div class="question-number">Question 1 of 10</div>
+                    <div class="question-text">What was the positive predictive value (PPV) for atrial fibrillation detection in the Apple Heart Study?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_1_a" name="q6_1" value="a">
+                            <label for="q6_1_a">64%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_1_b" name="q6_1" value="b">
+                            <label for="q6_1_b">74%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_1_c" name="q6_1" value="c">
+                            <label for="q6_1_c">84%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_1_d" name="q6_1" value="d">
+                            <label for="q6_1_d">94%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_1"></div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <div class="question-number">Question 2 of 10</div>
+                    <div class="question-text">The Zio Patch by iRhythm provides continuous ECG monitoring for up to how many days?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_2_a" name="q6_2" value="a">
+                            <label for="q6_2_a">7 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_2_b" name="q6_2" value="b">
+                            <label for="q6_2_b">14 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_2_c" name="q6_2" value="c">
+                            <label for="q6_2_c">21 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_2_d" name="q6_2" value="d">
+                            <label for="q6_2_d">30 days</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_2"></div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <div class="question-number">Question 3 of 10</div>
+                    <div class="question-text">AI-ECG algorithms can detect hyperkalemia before traditional ECG changes appear. What is the reported sensitivity?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_3_a" name="q6_3" value="a">
+                            <label for="q6_3_a">73%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_3_b" name="q6_3" value="b">
+                            <label for="q6_3_b">82%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_3_c" name="q6_3" value="c">
+                            <label for="q6_3_c">91%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_3_d" name="q6_3" value="d">
+                            <label for="q6_3_d">97%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_3"></div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <div class="question-number">Question 4 of 10</div>
+                    <div class="question-text">What technology does the Apple Watch use for heart rhythm assessment?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_4_a" name="q6_4" value="a">
+                            <label for="q6_4_a">Electrocardiography (ECG)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_4_b" name="q6_4" value="b">
+                            <label for="q6_4_b">Photoplethysmography (PPG)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_4_c" name="q6_4" value="c">
+                            <label for="q6_4_c">Both ECG and PPG</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_4_d" name="q6_4" value="d">
+                            <label for="q6_4_d">Impedance cardiography</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_4"></div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <div class="question-number">Question 5 of 10</div>
+                    <div class="question-text">According to the mSToPS trial, what was the sensitivity of Zio Patch for detecting atrial fibrillation?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_5_a" name="q6_5" value="a">
+                            <label for="q6_5_a">89.2%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_5_b" name="q6_5" value="b">
+                            <label for="q6_5_b">94.6%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_5_c" name="q6_5" value="c">
+                            <label for="q6_5_c">99.4%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_5_d" name="q6_5" value="d">
+                            <label for="q6_5_d">100%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_5"></div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-card">
+                    <div class="question-number">Question 6 of 10</div>
+                    <div class="question-text">AI-enabled ECG can screen for left ventricular dysfunction. What is the target LVEF threshold for this screening?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_6_a" name="q6_6" value="a">
+                            <label for="q6_6_a">LVEF ≤ 30%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_6_b" name="q6_6" value="b">
+                            <label for="q6_6_b">LVEF ≤ 35%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_6_c" name="q6_6" value="c">
+                            <label for="q6_6_c">LVEF ≤ 40%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_6_d" name="q6_6" value="d">
+                            <label for="q6_6_d">LVEF ≤ 50%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_6"></div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-card">
+                    <div class="question-number">Question 7 of 10</div>
+                    <div class="question-text">What is a primary clinical use case for AI-powered continuous ECG monitoring after cryptogenic stroke?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_7_a" name="q6_7" value="a">
+                            <label for="q6_7_a">Detection of paroxysmal atrial fibrillation</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_7_b" name="q6_7" value="b">
+                            <label for="q6_7_b">Measurement of QT interval</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_7_c" name="q6_7" value="c">
+                            <label for="q6_7_c">Detection of acute MI</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_7_d" name="q6_7" value="d">
+                            <label for="q6_7_d">Heart rate variability analysis</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_7"></div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-card">
+                    <div class="question-number">Question 8 of 10</div>
+                    <div class="question-text">How many ECG tests has iRhythm's Zio system analyzed to date (as of 2024)?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_8_a" name="q6_8" value="a">
+                            <label for="q6_8_a">Over 1 million</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_8_b" name="q6_8" value="b">
+                            <label for="q6_8_b">Over 5 million</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_8_c" name="q6_8" value="c">
+                            <label for="q6_8_c">Over 10 million</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_8_d" name="q6_8" value="d">
+                            <label for="q6_8_d">Over 20 million</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_8"></div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-card">
+                    <div class="question-number">Question 9 of 10</div>
+                    <div class="question-text">What is the main advantage of AI-enhanced wearable ECG monitoring compared to traditional 24-48 hour Holter monitoring?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_9_a" name="q6_9" value="a">
+                            <label for="q6_9_a">Better signal quality</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_9_b" name="q6_9" value="b">
+                            <label for="q6_9_b">Extended monitoring duration (up to 14 days)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_9_c" name="q6_9" value="c">
+                            <label for="q6_9_c">Lower cost</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_9_d" name="q6_9" value="d">
+                            <label for="q6_9_d">12-lead capability</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_9"></div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-card">
+                    <div class="question-number">Question 10 of 10</div>
+                    <div class="question-text">AI algorithms for ECG interpretation can detect which of the following conditions that may not be apparent to human readers?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q6_10_a" name="q6_10" value="a">
+                            <label for="q6_10_a">Reduced ejection fraction</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_10_b" name="q6_10" value="b">
+                            <label for="q6_10_b">Hypertrophic cardiomyopathy</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_10_c" name="q6_10" value="c">
+                            <label for="q6_10_c">Age and sex</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q6_10_d" name="q6_10" value="d">
+                            <label for="q6_10_d">All of the above</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q6_10"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitQuiz('quiz6', 'week6')">Submit Week 6 Quiz</button>
+            </form>
+            
+            <div id="score_week6" class="score-display" style="display: none;"></div>
+        </div>
+
+        <!-- Week 7 Quiz: AI in Heart Failure -->
+        <div id="week7" class="quiz-section">
+            <div class="quiz-header">
+                <h2 class="quiz-title">Week 7: AI in Heart Failure</h2>
+                <p>Test your knowledge of AI for HF diagnosis, risk stratification, and treatment optimization</p>
+            </div>
+
+            <form id="quiz7">
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <div class="question-number">Question 1 of 10</div>
+                    <div class="question-text">The CHAMPION trial demonstrated that CardioMEMS HF System reduced heart failure hospitalizations by what percentage?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_1_a" name="q7_1" value="a">
+                            <label for="q7_1_a">18%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_1_b" name="q7_1" value="b">
+                            <label for="q7_1_b">28%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_1_c" name="q7_1" value="c">
+                            <label for="q7_1_c">37%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_1_d" name="q7_1" value="d">
+                            <label for="q7_1_d">48%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_1"></div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <div class="question-number">Question 2 of 10</div>
+                    <div class="question-text">Medtronic's HeartLogic algorithm provides a median advance warning of HF decompensation of how many days?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_2_a" name="q7_2" value="a">
+                            <label for="q7_2_a">14 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_2_b" name="q7_2" value="b">
+                            <label for="q7_2_b">21 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_2_c" name="q7_2" value="c">
+                            <label for="q7_2_c">34 days</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_2_d" name="q7_2" value="d">
+                            <label for="q7_2_d">45 days</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_2"></div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <div class="question-number">Question 3 of 10</div>
+                    <div class="question-text">What is the sensitivity of the HeartLogic algorithm for detecting impending HF events?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_3_a" name="q7_3" value="a">
+                            <label for="q7_3_a">55%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_3_b" name="q7_3" value="b">
+                            <label for="q7_3_b">70%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_3_c" name="q7_3" value="c">
+                            <label for="q7_3_c">85%</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_3_d" name="q7_3" value="d">
+                            <label for="q7_3_d">95%</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_3"></div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <div class="question-number">Question 4 of 10</div>
+                    <div class="question-text">CardioMEMS monitors which physiological parameter to predict HF decompensation?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_4_a" name="q7_4" value="a">
+                            <label for="q7_4_a">Left atrial pressure</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_4_b" name="q7_4" value="b">
+                            <label for="q7_4_b">Pulmonary artery pressure</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_4_c" name="q7_4" value="c">
+                            <label for="q7_4_c">Central venous pressure</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_4_d" name="q7_4" value="d">
+                            <label for="q7_4_d">Cardiac output</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_4"></div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <div class="question-number">Question 5 of 10</div>
+                    <div class="question-text">How many devices are currently connected to Medtronic's CareLink network worldwide?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_5_a" name="q7_5" value="a">
+                            <label for="q7_5_a">Over 500,000</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_5_b" name="q7_5" value="b">
+                            <label for="q7_5_b">Over 1 million</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_5_c" name="q7_5" value="c">
+                            <label for="q7_5_c">Over 2.5 million</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_5_d" name="q7_5" value="d">
+                            <label for="q7_5_d">Over 5 million</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_5"></div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-card">
+                    <div class="question-number">Question 6 of 10</div>
+                    <div class="question-text">The HeartLogic algorithm generates approximately how many alerts per patient-year?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_6_a" name="q7_6" value="a">
+                            <label for="q7_6_a">0.8</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_6_b" name="q7_6" value="b">
+                            <label for="q7_6_b">1.6</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_6_c" name="q7_6" value="c">
+                            <label for="q7_6_c">2.8</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_6_d" name="q7_6" value="d">
+                            <label for="q7_6_d">4.2</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_6"></div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-card">
+                    <div class="question-number">Question 7 of 10</div>
+                    <div class="question-text">AI-based risk prediction models for heart failure readmission typically use which of the following data sources?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_7_a" name="q7_7" value="a">
+                            <label for="q7_7_a">Electronic health records only</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_7_b" name="q7_7" value="b">
+                            <label for="q7_7_b">Device data only</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_7_c" name="q7_7" value="c">
+                            <label for="q7_7_c">Laboratory values only</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_7_d" name="q7_7" value="d">
+                            <label for="q7_7_d">Multiple data sources (EHR, devices, labs, imaging)</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_7"></div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-card">
+                    <div class="question-number">Question 8 of 10</div>
+                    <div class="question-text">What is the primary goal of AI-powered guideline-directed medical therapy (GDMT) optimization in heart failure?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_8_a" name="q7_8" value="a">
+                            <label for="q7_8_a">Reduce medication costs</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_8_b" name="q7_8" value="b">
+                            <label for="q7_8_b">Achieve target doses of evidence-based medications</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_8_c" name="q7_8" value="c">
+                            <label for="q7_8_c">Minimize side effects only</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_8_d" name="q7_8" value="d">
+                            <label for="q7_8_d">Reduce polypharmacy</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_8"></div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-card">
+                    <div class="question-number">Question 9 of 10</div>
+                    <div class="question-text">The TIM-HF2 trial demonstrated that telemedical care in heart failure patients resulted in what outcome?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_9_a" name="q7_9" value="a">
+                            <label for="q7_9_a">No significant benefit</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_9_b" name="q7_9" value="b">
+                            <label for="q7_9_b">Reduced all-cause mortality and HF hospitalizations</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_9_c" name="q7_9" value="c">
+                            <label for="q7_9_c">Increased healthcare costs</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_9_d" name="q7_9" value="d">
+                            <label for="q7_9_d">Worse quality of life</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_9"></div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-card">
+                    <div class="question-number">Question 10 of 10</div>
+                    <div class="question-text">Which parameter does the HeartLogic algorithm NOT incorporate in its composite index?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q7_10_a" name="q7_10" value="a">
+                            <label for="q7_10_a">Thoracic impedance</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_10_b" name="q7_10" value="b">
+                            <label for="q7_10_b">Heart sounds (S3)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_10_c" name="q7_10" value="c">
+                            <label for="q7_10_c">Respiratory rate</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q7_10_d" name="q7_10" value="d">
+                            <label for="q7_10_d">Blood pressure</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q7_10"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitQuiz('quiz7', 'week7')">Submit Week 7 Quiz</button>
+            </form>
+            
+            <div id="score_week7" class="score-display" style="display: none;"></div>
+        </div>
+
+        <!-- Week 8 Quiz: AI in Interventional Cardiology -->
+        <div id="week8" class="quiz-section">
+            <div class="quiz-header">
+                <h2 class="quiz-title">Week 8: AI in Interventional Cardiology</h2>
+                <p>Test your knowledge of AI tools for PCI planning, intravascular imaging, and procedural guidance</p>
+            </div>
+
+            <form id="quiz8">
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <div class="question-number">Question 1 of 10</div>
+                    <div class="question-text">In the ULTIMATE trial, what was the primary benefit of IVUS guidance for PCI compared to angiography alone?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_1_a" name="q8_1" value="a">
+                            <label for="q8_1_a">Shorter procedure time</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_1_b" name="q8_1" value="b">
+                            <label for="q8_1_b">Lower target vessel failure (cardiac death, MI, revascularization)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_1_c" name="q8_1" value="c">
+                            <label for="q8_1_c">Less contrast use</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_1_d" name="q8_1" value="d">
+                            <label for="q8_1_d">Lower cost</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_1"></div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <div class="question-number">Question 2 of 10</div>
+                    <div class="question-text">What is the optimal minimum stent area (MSA) threshold for drug-eluting stents in most coronary arteries?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_2_a" name="q8_2" value="a">
+                            <label for="q8_2_a">≥ 4.0 mm²</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_2_b" name="q8_2" value="b">
+                            <label for="q8_2_b">≥ 5.0 mm²</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_2_c" name="q8_2" value="c">
+                            <label for="q8_2_c">≥ 5.5 mm²</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_2_d" name="q8_2" value="d">
+                            <label for="q8_2_d">≥ 7.0 mm²</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_2"></div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <div class="question-number">Question 3 of 10</div>
+                    <div class="question-text">AI-powered OCT analysis can automatically detect which intravascular finding?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_3_a" name="q8_3" value="a">
+                            <label for="q8_3_a">Thin-cap fibroatheroma (TCFA)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_3_b" name="q8_3" value="b">
+                            <label for="q8_3_b">Stent malapposition</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_3_c" name="q8_3" value="c">
+                            <label for="q8_3_c">Edge dissection</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_3_d" name="q8_3" value="d">
+                            <label for="q8_3_d">All of the above</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_3"></div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <div class="question-number">Question 4 of 10</div>
+                    <div class="question-text">How many hospitals worldwide currently use HeartFlow FFR-CT analysis?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_4_a" name="q8_4" value="a">
+                            <label for="q8_4_a">Over 100</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_4_b" name="q8_4" value="b">
+                            <label for="q8_4_b">Over 200</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_4_c" name="q8_4" value="c">
+                            <label for="q8_4_c">Over 350</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_4_d" name="q8_4" value="d">
+                            <label for="q8_4_d">Over 500</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_4"></div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <div class="question-number">Question 5 of 10</div>
+                    <div class="question-text">The ILUMIEN IV trial compared OCT-guided vs. IVUS-guided PCI. What was the primary outcome?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_5_a" name="q8_5" value="a">
+                            <label for="q8_5_a">OCT was superior to IVUS</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_5_b" name="q8_5" value="b">
+                            <label for="q8_5_b">IVUS was superior to OCT</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_5_c" name="q8_5" value="c">
+                            <label for="q8_5_c">OCT was non-inferior to IVUS</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_5_d" name="q8_5" value="d">
+                            <label for="q8_5_d">No difference between the two</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_5"></div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question-card">
+                    <div class="question-number">Question 6 of 10</div>
+                    <div class="question-text">What computational method does HeartFlow use to calculate FFR-CT from CT angiography images?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_6_a" name="q8_6" value="a">
+                            <label for="q8_6_a">Machine learning neural networks</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_6_b" name="q8_6" value="b">
+                            <label for="q8_6_b">Computational fluid dynamics</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_6_c" name="q8_6" value="c">
+                            <label for="q8_6_c">Statistical modeling</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_6_d" name="q8_6" value="d">
+                            <label for="q8_6_d">Simple geometric analysis</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_6"></div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question-card">
+                    <div class="question-number">Question 7 of 10</div>
+                    <div class="question-text">What is the fibrous cap thickness threshold that defines a thin-cap fibroatheroma (TCFA) on OCT?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_7_a" name="q8_7" value="a">
+                            <label for="q8_7_a">< 45 μm</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_7_b" name="q8_7" value="b">
+                            <label for="q8_7_b">< 65 μm</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_7_c" name="q8_7" value="c">
+                            <label for="q8_7_c">< 85 μm</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_7_d" name="q8_7" value="d">
+                            <label for="q8_7_d">< 100 μm</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_7"></div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question-card">
+                    <div class="question-number">Question 8 of 10</div>
+                    <div class="question-text">How many FFR-CT analyses has HeartFlow completed to date (as of 2024)?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_8_a" name="q8_8" value="a">
+                            <label for="q8_8_a">Over 25,000</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_8_b" name="q8_8" value="b">
+                            <label for="q8_8_b">Over 50,000</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_8_c" name="q8_8" value="c">
+                            <label for="q8_8_c">Over 100,000</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_8_d" name="q8_8" value="d">
+                            <label for="q8_8_d">Over 200,000</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_8"></div>
+                </div>
+
+                <!-- Question 9 -->
+                <div class="question-card">
+                    <div class="question-number">Question 9 of 10</div>
+                    <div class="question-text">The DOCTORS trial demonstrated that what percentage of IVUS criteria need to be met for optimal PCI outcomes?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_9_a" name="q8_9" value="a">
+                            <label for="q8_9_a">Meeting any 2 of 3 criteria</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_9_b" name="q8_9" value="b">
+                            <label for="q8_9_b">Meeting all 3 criteria (MSA, expansion, edge dissection)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_9_c" name="q8_9" value="c">
+                            <label for="q8_9_c">Meeting 1 of 3 criteria</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_9_d" name="q8_9" value="d">
+                            <label for="q8_9_d">Criteria don't impact outcomes</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_9"></div>
+                </div>
+
+                <!-- Question 10 -->
+                <div class="question-card">
+                    <div class="question-number">Question 10 of 10</div>
+                    <div class="question-text">What regulatory pathway did HeartFlow FFR-CT use for FDA clearance?</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" id="q8_10_a" name="q8_10" value="a">
+                            <label for="q8_10_a">510(k) clearance</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_10_b" name="q8_10" value="b">
+                            <label for="q8_10_b">De Novo classification</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_10_c" name="q8_10" value="c">
+                            <label for="q8_10_c">Premarket Approval (PMA)</label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" id="q8_10_d" name="q8_10" value="d">
+                            <label for="q8_10_d">Breakthrough Device designation</label>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback_q8_10"></div>
+                </div>
+
+                <button type="button" class="submit-btn" onclick="submitQuiz('quiz8', 'week8')">Submit Week 8 Quiz</button>
+            </form>
+            
+            <div id="score_week8" class="score-display" style="display: none;"></div>
+        </div>
+
+        <!-- Overall Progress Section -->
+        <div class="intro-section" id="overallProgress" style="display: none;">
+            <h2>📊 Overall Module 2 Progress</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="overallProgressBar" style="width: 0%;">0%</div>
+            </div>
+            <p style="text-align: center; margin-top: 20px; font-size: 1.2rem;">
+                <strong id="quizzesCompleted">0</strong> of 4 quizzes completed
+            </p>
+            <div id="finalScore" style="display: none; margin-top: 30px;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <h3>📝 Module 2 Assessment</h3>
+        <p style="margin-top: 15px;">Cardio AI Global Leadership Program</p>
+        <p style="margin-top: 15px; font-size: 1.1rem;"><strong>Program Director: Sampson Kontomah</strong></p>
+        <p style="margin-top: 30px; opacity: 0.9;">
+            📧 Email: support@cardioailive.com | 📱 Phone: +1 (614) 967-8728 | 🌐 www.cardioailive.com
+        </p>
+        <p style="margin-top: 40px; opacity: 0.7; font-size: 0.9rem;">
+            © 2024 Cardio AI. All rights reserved.
+        </p>
+    </div>
+
+    <script>
+        // Answer key for all quizzes
+        const answerKeys = {
+            quiz5: {
+                q5_1: 'c',  // 15-20% inter-observer variability
+                q5_2: 'a',  // <5% with AI
+                q5_3: 'b',  // FFR-CT measures hemodynamic significance
+                q5_4: 'b',  // 86% accuracy in NXT trial
+                q5_5: 'b',  // Scar detection and quantification
+                q5_6: 'b',  // Low-attenuation plaque with positive remodeling
+                q5_7: 'c',  // 61% reduction in non-obstructive caths
+                q5_8: 'c',  // -18% to -22% normal GLS
+                q5_9: 'c',  // Echocardiography benefits most
+                q5_10: 'c'  // >300 Agatston score
+            },
+            quiz6: {
+                q6_1: 'c',  // 84% PPV in Apple Heart Study
+                q6_2: 'b',  // 14 days monitoring
+                q6_3: 'c',  // 91% sensitivity for hyperkalemia
+                q6_4: 'c',  // Both ECG and PPG
+                q6_5: 'c',  // 99.4% sensitivity for AF
+                q6_6: 'c',  // LVEF ≤ 40%
+                q6_7: 'a',  // Detection of paroxysmal AF
+                q6_8: 'c',  // Over 10 million tests
+                q6_9: 'b',  // Extended monitoring duration
+                q6_10: 'd' // All of the above
+            },
+            quiz7: {
+                q7_1: 'c',  // 37% reduction in HF hospitalizations
+                q7_2: 'c',  // 34 days advance warning
+                q7_3: 'b',  // 70% sensitivity
+                q7_4: 'b',  // Pulmonary artery pressure
+                q7_5: 'c',  // Over 2.5 million devices
+                q7_6: 'b',  // 1.6 alerts per patient-year
+                q7_7: 'd',  // Multiple data sources
+                q7_8: 'b',  // Achieve target doses
+                q7_9: 'b',  // Reduced mortality and HF hospitalizations
+                q7_10: 'd' // Blood pressure not in HeartLogic
+            },
+            quiz8: {
+                q8_1: 'b',  // Lower target vessel failure
+                q8_2: 'c',  // ≥ 5.5 mm² optimal MSA
+                q8_3: 'd',  // All of the above
+                q8_4: 'c',  // Over 350 hospitals
+                q8_5: 'c',  // OCT non-inferior to IVUS
+                q8_6: 'b',  // Computational fluid dynamics
+                q8_7: 'b',  // < 65 μm fibrous cap
+                q8_8: 'c',  // Over 100,000 analyses
+                q8_9: 'b',  // All 3 criteria
+                q8_10: 'b' // De Novo classification
+            }
+        };
+
+        // Track completed quizzes
+        let completedQuizzes = new Set();
+
+        // Show specific quiz
+        function showQuiz(week) {
+            // Hide all quizzes
+            document.querySelectorAll('.quiz-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected quiz
+            document.getElementById(week).classList.add('active');
+            
+            // Update navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Submit quiz and calculate score
+        function submitQuiz(quizId, weekId) {
+            const form = document.getElementById(quizId);
+            const answers = answerKeys[quizId];
+            let score = 0;
+            let totalQuestions = Object.keys(answers).length;
+            
+            // Check each answer
+            for (let question in answers) {
+                const selected = form.querySelector(`input[name="${question}"]:checked`);
+                const feedbackDiv = document.getElementById(`feedback_${question}`);
+                const questionCard = feedbackDiv.closest('.question-card');
+                const options = questionCard.querySelectorAll('.option');
+                
+                // Reset options
+                options.forEach(opt => {
+                    opt.classList.remove('correct', 'incorrect');
+                });
+                
+                if (selected) {
+                    const selectedOption = selected.closest('.option');
+                    
+                    if (selected.value === answers[question]) {
+                        score++;
+                        selectedOption.classList.add('correct');
+                        feedbackDiv.className = 'feedback correct';
+                        feedbackDiv.textContent = '✓ Correct!';
+                    } else {
+                        selectedOption.classList.add('incorrect');
+                        feedbackDiv.className = 'feedback incorrect';
+                        
+                        // Show correct answer
+                        const correctOption = questionCard.querySelector(`input[value="${answers[question]}"]`).closest('.option');
+                        correctOption.classList.add('correct');
+                        feedbackDiv.textContent = '✗ Incorrect. The correct answer is highlighted in green.';
+                    }
+                } else {
+                    feedbackDiv.className = 'feedback incorrect';
+                    feedbackDiv.textContent = '⚠ No answer selected.';
+                }
+            }
+            
+            // Calculate percentage
+            const percentage = (score / totalQuestions * 100).toFixed(1);
+            
+            // Display score
+            const scoreDiv = document.getElementById(`score_${weekId}`);
+            scoreDiv.style.display = 'block';
+            scoreDiv.innerHTML = `
+                <h3>Quiz Results</h3>
+                <p style="font-size: 2.5rem; margin: 20px 0;">${score} / ${totalQuestions}</p>
+                <p>Score: ${percentage}%</p>
+                <p style="margin-top: 15px;">${percentage >= 70 ? '✅ Passed! Well done!' : '❌ Below passing score (70%). Review the material and try again.'}</p>
+            `;
+            
+            // Mark quiz as completed
+            if (percentage >= 70) {
+                completedQuizzes.add(weekId);
+                updateOverallProgress();
+            }
+            
+            // Scroll to score
+            scoreDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Update overall progress
+        function updateOverallProgress() {
+            const progressSection = document.getElementById('overallProgress');
+            const progressBar = document.getElementById('overallProgressBar');
+            const quizzesCompletedSpan = document.getElementById('quizzesCompleted');
+            const totalQuizzes = 4;
+            const completed = completedQuizzes.size;
+            const percentage = (completed / totalQuizzes * 100);
+            
+            progressSection.style.display = 'block';
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage.toFixed(0) + '%';
+            quizzesCompletedSpan.textContent = completed;
+            
+            // Show final congratulations if all completed
+            if (completed === totalQuizzes) {
+                const finalScoreDiv = document.getElementById('finalScore');
+                finalScoreDiv.style.display = 'block';
+                finalScoreDiv.innerHTML = `
+                    <div class="score-display">
+                        <h3>🎉 Congratulations!</h3>
+                        <p style="margin-top: 20px;">You have successfully completed all Module 2 assessments!</p>
+                        <p style="margin-top: 15px;">Module 2: Clinical Applications - Complete ✅</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize
+        window.onload = function() {
+            console.log("Module 2 Assessment loaded successfully");
+        };
+    </script>
+</body>
+</html>
